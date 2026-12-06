@@ -21200,5 +21200,8 @@
       }
     ]
   ],
-  "4ffc7bec32e0b867": ["导航项：已启用 ", ["enabled"], "/", ["total"], " 项"]
+  "4ffc7bec32e0b867": ["导航项：已启用 ", ["enabled"], "/", ["total"], " 项"],
+  "2ae6778eae9ba90f": "DSH + OpenCode",
+  "e42588872523c64a": "将同一项任务发给两个代理，在各自的 Git 工作树中执行。",
+  "e28523eeac1ab001": "在服务提供商设置中启用 OpenCode，并添加名为 DeepSeek Harness 的本地 ACP 命令。"
 }

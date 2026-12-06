@@ -3,7 +3,7 @@ import type { PromptUltrathink } from "./TraitsPicker";
 import type { ProviderInstanceEntry } from "../../providerInstances";
 import { type AppModelOption } from "../../modelSelection";
 import { useGT, useMessages } from "gt-react";
-import { CircleAlertIcon } from "lucide-react";
+import { CircleAlertIcon, GitForkIcon } from "lucide-react";
 import { CompactComposerControlsMenu } from "./CompactComposerControlsMenu";
 import { ComposerControl } from "./ComposerControl";
 import {
@@ -31,6 +31,8 @@ import {
 } from "./ComposerModelEffort";
 import type { useComposerProviderModel } from "./useComposerProviderModel";
 import { resolveComposerControlsOwnership } from "./composerControlsOwnership";
+import { selectDualAgentModels } from "./dualAgentPreset";
+import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 
 /**
  * The composer footer controls: the model picker (which also holds effort, speed and
@@ -148,6 +150,31 @@ export function ComposerControlsBar(props: {
   const controlSize = composerControlsCollapsed ? "xs" : "sm";
   const gt = useGT();
   const m = useMessages();
+  const dualAgentModels = multipleModelsEnabled
+    ? selectDualAgentModels(
+        providerInstanceEntries.filter(
+          (entry) => entry.enabled && entry.isAvailable && entry.status === "ready",
+        ),
+        modelOptionsByInstance,
+        multipleModelSelections ?? [selectedModelSelection],
+        (instanceId, slug) => Boolean(getModelDisabledReason?.(instanceId, slug)),
+      )
+    : null;
+  const dualAgentSelected =
+    multipleModelSelections?.length === 2 &&
+    dualAgentModels?.every((model) =>
+      multipleModelSelections.some(
+        (selection) => selection.instanceId === model.instanceId && selection.model === model.model,
+      ),
+    ) === true;
+  const dualAgentLabel = gt`DSH + OpenCode`;
+  const dualAgentHelp = dualAgentModels
+    ? gt`Send one task to two agents in separate Git worktrees.`
+    : gt`Enable OpenCode and add a Local ACP command named DeepSeek Harness in Providers.`;
+  const toggleDualAgents = () => {
+    if (dualAgentModels)
+      onMultipleModelSelectionsChange(dualAgentSelected ? null : dualAgentModels);
+  };
   const applyThreadModelPick = useApplyThreadModelPick();
   const applyRouteThreadModelPick = useStableCallback(() => applyThreadModelPick(routeThreadRef));
   const traitsInput = resolveComposerTraitsInput({
@@ -266,6 +293,30 @@ export function ComposerControlsBar(props: {
   ) : (
     <>
       {composerModelPicker}
+      {multipleModelsEnabled && !lockedProvider ? (
+        <Tooltip>
+          <TooltipTrigger
+            render={<span className="inline-flex shrink-0" data-resting-dual-agent />}
+          >
+            <ComposerControl
+              size={controlSize}
+              aria-label={dualAgentLabel}
+              aria-pressed={dualAgentSelected}
+              disabled={!dualAgentModels || providerCatalogPending || isSendBusy}
+              onClick={toggleDualAgents}
+            >
+              <GitForkIcon aria-hidden="true" />
+              <span
+                className={composerControlsCollapsed ? "sr-only" : "hidden sm:inline"}
+                data-composer-control-label
+              >
+                {dualAgentLabel}
+              </span>
+            </ComposerControl>
+          </TooltipTrigger>
+          <TooltipPopup side="top">{dualAgentHelp}</TooltipPopup>
+        </Tooltip>
+      ) : null}
 
       <>
         {restingBlockDefs.map((def, index) => {

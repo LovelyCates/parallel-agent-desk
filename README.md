@@ -1,27 +1,16 @@
-<p align="center">
-  <a href="https://t3.codes">
-    <img src="./assets/prod/t3-black-web-icon-192x192.png" width="80" height="80" alt="T3 Code logo" />
-  </a>
-</p>
+# Parallel Agent Desk
 
-<h1 align="center">T3 Code</h1>
+An unofficial development preview based on [T3 Code v0.1.14](https://github.com/pingdotgg/t3code/tree/v0.1.14), unaffiliated with T3 Tools, Inc.
 
-<p align="center">The open-source control plane for coding agents.</p>
+1. In **Settings → Providers**, enable OpenCode and add a local ACP provider named **DeepSeek Harness**. Set its executable to `dsh` and add `--profile` and `acp` as separate arguments.
+2. Open a new thread in a Git project, select **Worktree** and a base branch, then click **DSH + OpenCode** next to the model picker.
+3. Review the model selections and submit the task. Each agent receives the same brief in its own Git worktree.
 
-<p align="center">
-  <a href="https://t3.codes/download"><strong>Download</strong></a> ·
-  <a href="https://apps.apple.com/us/app/t3-code-remote-claude-more/id6787819824">iOS</a> ·
-  <a href="https://play.google.com/store/apps/details?id=com.t3tools.t3code">Android</a> ·
-  <a href="https://app.t3.codes">Web</a> ·
-  <a href="./docs/README.md">Docs</a> ·
-  <a href="https://discord.gg/jn4EGJjrvv">Discord</a>
-</p>
+On Windows, an npm-installed DSH typically exposes a `dsh.cmd` shim. Use the full path to `node.exe` for the ACP executable and add the full path to `@deepseek-ai/dsh/lib/bin.js` under `npm root -g` as the first argument, followed by `--profile` and `acp`.
 
-<p align="center">
-  <a href="https://t3.codes">
-    <img src="./.github/readme/hero.webp" width="100%" alt="T3 Code on desktop with a finished Claude thread, next to the phone app asking to approve a command from Codex" />
-  </a>
-</p>
+Run from source with the [development runbook](./docs/operations/00_development.md). This preview ships as source.
+
+## Upstream T3 Code documentation
 
 T3 Code runs the coding agents on your machine and gives them one fast interface. Start a thread at your desk, then approve the next step from your phone.
 

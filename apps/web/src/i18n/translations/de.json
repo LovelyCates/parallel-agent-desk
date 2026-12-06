@@ -22802,5 +22802,8 @@
       }
     ]
   ],
-  "4ffc7bec32e0b867": ["Navigationseinträge: ", ["enabled"], " von ", ["total"], " an"]
+  "4ffc7bec32e0b867": ["Navigationseinträge: ", ["enabled"], " von ", ["total"], " an"],
+  "2ae6778eae9ba90f": "DSH + OpenCode",
+  "e42588872523c64a": "Send one task to two agents in separate Git worktrees.",
+  "e28523eeac1ab001": "Enable OpenCode and add a Local ACP command named DeepSeek Harness in Providers."
 }
