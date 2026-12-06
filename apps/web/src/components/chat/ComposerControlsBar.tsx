@@ -31,8 +31,15 @@ import {
 } from "./ComposerModelEffort";
 import type { useComposerProviderModel } from "./useComposerProviderModel";
 import { resolveComposerControlsOwnership } from "./composerControlsOwnership";
-import { selectDualAgentModels } from "./dualAgentPreset";
-import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
+import { selectDualAgentModels, type DualAgentKind } from "./dualAgentPreset";
+import {
+  Menu,
+  MenuCheckboxItem,
+  MenuGroup,
+  MenuGroupLabel,
+  MenuPopup,
+  MenuTrigger,
+} from "../ui/menu";
 
 /**
  * The composer footer controls: the model picker (which also holds effort, speed and
@@ -150,31 +157,21 @@ export function ComposerControlsBar(props: {
   const controlSize = composerControlsCollapsed ? "xs" : "sm";
   const gt = useGT();
   const m = useMessages();
-  const dualAgentModels = multipleModelsEnabled
-    ? selectDualAgentModels(
-        providerInstanceEntries.filter(
-          (entry) => entry.enabled && entry.isAvailable && entry.status === "ready",
-        ),
-        modelOptionsByInstance,
-        multipleModelSelections ?? [selectedModelSelection],
-        (instanceId, slug) => Boolean(getModelDisabledReason?.(instanceId, slug)),
+  const dualAgentChoices: ReadonlyArray<{
+    label: string;
+    pair: readonly [DualAgentKind, DualAgentKind];
+  }> = [
+    { label: gt`DSH + OpenCode`, pair: ["dsh", "opencode"] },
+    { label: gt`Codex + DSH`, pair: ["codex", "dsh"] },
+    { label: gt`Codex + OpenCode`, pair: ["codex", "opencode"] },
+  ];
+  const readyAgents = multipleModelsEnabled
+    ? providerInstanceEntries.filter(
+        (entry) => entry.enabled && entry.isAvailable && entry.status === "ready",
       )
-    : null;
-  const dualAgentSelected =
-    multipleModelSelections?.length === 2 &&
-    dualAgentModels?.every((model) =>
-      multipleModelSelections.some(
-        (selection) => selection.instanceId === model.instanceId && selection.model === model.model,
-      ),
-    ) === true;
-  const dualAgentLabel = gt`DSH + OpenCode`;
-  const dualAgentHelp = dualAgentModels
-    ? gt`Send one task to two agents in separate Git worktrees.`
-    : gt`Enable OpenCode and add a Local ACP command named DeepSeek Harness in Providers.`;
-  const toggleDualAgents = () => {
-    if (dualAgentModels)
-      onMultipleModelSelectionsChange(dualAgentSelected ? null : dualAgentModels);
-  };
+    : [];
+  const currentSelections = multipleModelSelections ?? [selectedModelSelection];
+  const dualAgentLabel = gt`Parallel agents`;
   const applyThreadModelPick = useApplyThreadModelPick();
   const applyRouteThreadModelPick = useStableCallback(() => applyThreadModelPick(routeThreadRef));
   const traitsInput = resolveComposerTraitsInput({
@@ -294,28 +291,62 @@ export function ComposerControlsBar(props: {
     <>
       {composerModelPicker}
       {multipleModelsEnabled && !lockedProvider ? (
-        <Tooltip>
-          <TooltipTrigger
-            render={<span className="inline-flex shrink-0" data-resting-dual-agent />}
+        <Menu>
+          <MenuTrigger
+            disabled={providerCatalogPending || isSendBusy}
+            render={
+              <ComposerControl
+                size={controlSize}
+                aria-label={dualAgentLabel}
+                data-resting-dual-agent
+              />
+            }
           >
-            <ComposerControl
-              size={controlSize}
-              aria-label={dualAgentLabel}
-              aria-pressed={dualAgentSelected}
-              disabled={!dualAgentModels || providerCatalogPending || isSendBusy}
-              onClick={toggleDualAgents}
+            <GitForkIcon aria-hidden="true" />
+            <span
+              className={composerControlsCollapsed ? "sr-only" : "hidden sm:inline"}
+              data-composer-control-label
             >
-              <GitForkIcon aria-hidden="true" />
-              <span
-                className={composerControlsCollapsed ? "sr-only" : "hidden sm:inline"}
-                data-composer-control-label
-              >
-                {dualAgentLabel}
-              </span>
-            </ComposerControl>
-          </TooltipTrigger>
-          <TooltipPopup side="top">{dualAgentHelp}</TooltipPopup>
-        </Tooltip>
+              {dualAgentLabel}
+            </span>
+          </MenuTrigger>
+          <MenuPopup side="top" align="end" width="content">
+            <MenuGroup>
+              <MenuGroupLabel>{gt`Send one task to two agents in separate Git worktrees.`}</MenuGroupLabel>
+              {dualAgentChoices.map(({ label, pair }) => {
+                const models = selectDualAgentModels(
+                  readyAgents,
+                  modelOptionsByInstance,
+                  currentSelections,
+                  (instanceId, slug) => Boolean(getModelDisabledReason?.(instanceId, slug)),
+                  pair,
+                );
+                const checked =
+                  currentSelections.length === 2 &&
+                  models?.every((model) =>
+                    currentSelections.some(
+                      (selection) =>
+                        selection.instanceId === model.instanceId &&
+                        selection.model === model.model,
+                    ),
+                  ) === true;
+                return (
+                  <MenuCheckboxItem
+                    key={label}
+                    checked={checked}
+                    disabled={!models}
+                    closeOnClick
+                    onCheckedChange={(next) => {
+                      if (models) onMultipleModelSelectionsChange(next ? models : null);
+                    }}
+                  >
+                    {label}
+                  </MenuCheckboxItem>
+                );
+              })}
+            </MenuGroup>
+          </MenuPopup>
+        </Menu>
       ) : null}
 
       <>

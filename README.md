@@ -3,10 +3,12 @@
 An unofficial development preview based on [T3 Code v0.1.14](https://github.com/pingdotgg/t3code/tree/v0.1.14), unaffiliated with T3 Tools, Inc.
 
 1. In **Settings → Providers**, enable OpenCode and add a local ACP provider named **DeepSeek Harness**. Set its executable to `dsh` and add `--profile` and `acp` as separate arguments.
-2. Open a new thread in a Git project, select **Worktree** and a base branch, then click **DSH + OpenCode** next to the model picker.
+2. Open a new thread in a Git project and open **Parallel agents** next to the model picker. Choose **DSH + OpenCode**, **Codex + DSH**, or **Codex + OpenCode**, then confirm the base branch.
 3. Review the model selections and submit the task. Each agent receives the same brief in its own Git worktree.
 
 On Windows, an npm-installed DSH typically exposes a `dsh.cmd` shim. Use the full path to `node.exe` for the ACP executable and add the full path to `@deepseek-ai/dsh/lib/bin.js` under `npm root -g` as the first argument, followed by `--profile` and `acp`.
+
+The Codex options use the local T3 Code Codex provider. An existing Codex CLI login on the same machine can be reused, and each send starts a fresh thread.
 
 Run from source with the [development runbook](./docs/operations/00_development.md). This preview ships as source.
 

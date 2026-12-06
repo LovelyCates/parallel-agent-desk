@@ -21578,5 +21578,7 @@
   "4ffc7bec32e0b867": ["탐색 항목: ", ["total"], "개 중 ", ["enabled"], "개 켜짐"],
   "2ae6778eae9ba90f": "DSH + OpenCode",
   "e42588872523c64a": "Send one task to two agents in separate Git worktrees.",
-  "e28523eeac1ab001": "Enable OpenCode and add a Local ACP command named DeepSeek Harness in Providers."
+  "840c6b22c1811cc3": "Codex + DSH",
+  "edc3582acfeabfff": "Codex + OpenCode",
+  "19a588820ce33c85": "Parallel agents"
 }
